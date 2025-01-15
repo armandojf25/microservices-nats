@@ -1,0 +1,23 @@
+version: "3.8"
+services:
+  nats:
+    image: nats:2.10
+    ports: ["4222:4222", "8222:8222"]
+    command: ["--jetstream", "--monitor", "8222"]
+  gateway:
+    build: ./services/gateway
+    ports: ["3000:3000"]
+    environment: { NATS_URL: "nats://nats:4222" }
+    depends_on: [nats]
+  users:
+    build: ./services/users
+    environment: { NATS_URL: "nats://nats:4222" }
+    depends_on: [nats]
+  orders:
+    build: ./services/orders
+    environment: { NATS_URL: "nats://nats:4222" }
+    depends_on: [nats]
+  notifications:
+    build: ./services/notifications
+    environment: { NATS_URL: "nats://nats:4222" }
+    depends_on: [nats]
